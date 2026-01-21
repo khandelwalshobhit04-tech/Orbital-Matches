@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { LEVEL_DATA } from '../constants';
 import { GameCardData, CardType } from '../types';
@@ -139,7 +140,7 @@ const MemoryLevel: React.FC<MemoryLevelProps> = ({ onBack }) => {
           </button>
           <div className="flex flex-col">
             <h1 className="text-xl font-bold text-white tracking-tight leading-none">
-              Level 1
+              Part 1
             </h1>
             <span className="text-xs text-indigo-400 font-mono">Memory Match</span>
           </div>
@@ -193,7 +194,7 @@ const MemoryLevel: React.FC<MemoryLevelProps> = ({ onBack }) => {
         moves={moves}
         onRestart={initializeGame}
         onExit={onBack}
-        title="Level Complete!"
+        title="Part Complete!"
         message="Your memory of molecular structures is impressive."
       />
     </div>

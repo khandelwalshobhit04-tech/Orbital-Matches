@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import { MOLECULE_DATA } from '../constants';
 import { MoleculeData } from '../types';
@@ -17,6 +18,11 @@ interface DragState {
   y: number;
 }
 
+interface Slot {
+  hybridization: string | null;
+  angle: string | null;
+}
+
 const ROUND_TIME = 45;
 
 const MatchLevel: React.FC<MatchLevelProps> = ({ onBack }) => {
@@ -32,7 +38,7 @@ const MatchLevel: React.FC<MatchLevelProps> = ({ onBack }) => {
   const [angleTiles, setAngleTiles] = useState<string[]>([]);
   
   // Player Slots: { moleculeId: { hybridization: string | null, angle: string | null } }
-  const [slots, setSlots] = useState<Record<string, { hybridization: string | null; angle: string | null }>>({});
+  const [slots, setSlots] = useState<Record<string, Slot>>({});
   
   // UI State
   const [feedback, setFeedback] = useState<Record<string, 'idle' | 'success' | 'error'>>({});
@@ -62,8 +68,8 @@ const MatchLevel: React.FC<MatchLevelProps> = ({ onBack }) => {
     setAngleTiles(angles);
 
     // 3. Reset slots
-    const initialSlots: any = {};
-    const initialFeedback: any = {};
+    const initialSlots: Record<string, Slot> = {};
+    const initialFeedback: Record<string, 'idle' | 'success' | 'error'> = {};
     selected.forEach(m => {
       initialSlots[m.id] = { hybridization: null, angle: null };
       initialFeedback[m.id] = 'idle';
@@ -144,7 +150,6 @@ const MatchLevel: React.FC<MatchLevelProps> = ({ onBack }) => {
 
   // Touch Drag Handlers (Mobile)
   const handleTouchStart = (e: React.TouchEvent, type: 'HYB' | 'ANGLE', value: string, index: number) => {
-    // e.preventDefault(); // Do not prevent default here to allow click events if needed, but for drag we handle move
     const touch = e.touches[0];
     setDragState({
       type,
@@ -158,8 +163,6 @@ const MatchLevel: React.FC<MatchLevelProps> = ({ onBack }) => {
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!dragState) return;
-    // Prevent scrolling while dragging
-    // Note: touch-action: none in CSS is the preferred way to handle this
     const touch = e.touches[0];
     setDragState(prev => prev ? ({ ...prev, x: touch.clientX, y: touch.clientY }) : null);
   };
@@ -168,8 +171,6 @@ const MatchLevel: React.FC<MatchLevelProps> = ({ onBack }) => {
     if (!dragState) return;
     
     const touch = e.changedTouches[0];
-    // We need to find if we dropped onto a valid slot
-    // Since the ghost element might be under the finger, we must ensure it has pointer-events-none
     const target = document.elementFromPoint(touch.clientX, touch.clientY);
     const dropZone = target?.closest('[data-drop-zone="true"]');
     
@@ -191,7 +192,6 @@ const MatchLevel: React.FC<MatchLevelProps> = ({ onBack }) => {
   const checkAnswers = () => {
     let correctCount = 0;
     const newFeedback = { ...feedback };
-    let hasError = false;
 
     activeMolecules.forEach(mol => {
       const slot = slots[mol.id];
@@ -200,7 +200,6 @@ const MatchLevel: React.FC<MatchLevelProps> = ({ onBack }) => {
         correctCount++;
       } else {
         newFeedback[mol.id] = 'error';
-        hasError = true;
       }
     });
 
@@ -231,7 +230,7 @@ const MatchLevel: React.FC<MatchLevelProps> = ({ onBack }) => {
       setAttempts(prev => prev + 1);
       
       setTimeout(() => {
-        const resetFeedback: any = {};
+        const resetFeedback: Record<string, 'idle' | 'success' | 'error'> = {};
         activeMolecules.forEach(m => {
            const slot = slots[m.id];
            const isCorrect = slot && slot.hybridization === m.hybridization && slot.angle === m.bondAngle;
@@ -271,13 +270,14 @@ const MatchLevel: React.FC<MatchLevelProps> = ({ onBack }) => {
   };
   
   // Logic to track used tiles to dim them in the tray
-  const usedHybs = Object.values(slots).map(s => s.hybridization).filter(Boolean);
-  const usedAngles = Object.values(slots).map(s => s.angle).filter(Boolean);
+  const usedHybs = Object.values(slots).map((s: Slot) => s.hybridization).filter(Boolean);
+  const usedAngles = Object.values(slots).map((s: Slot) => s.angle).filter(Boolean);
   
   const isTileUsed = (val: string, type: 'HYB' | 'ANGLE', index: number) => {
       const usedList = type === 'HYB' ? usedHybs : usedAngles;
       const countInUsed = usedList.filter(v => v === val).length;
-      const instanceIndex = (type === 'HYB' ? hybridizationTiles : angleTiles).slice(0, index).filter(v => v === val).length;
+      const tilesArray = type === 'HYB' ? hybridizationTiles : angleTiles;
+      const instanceIndex = tilesArray.slice(0, index).filter(v => v === val).length;
       return instanceIndex < countInUsed;
   };
 
@@ -295,7 +295,7 @@ const MatchLevel: React.FC<MatchLevelProps> = ({ onBack }) => {
                </button>
                <div>
                   <h1 className="text-white font-bold text-lg leading-tight hidden sm:block">Molecule Match-Up</h1>
-                  <span className="text-xs text-indigo-400 font-mono tracking-wider">Level 3 • Round {round}/5</span>
+                  <span className="text-xs text-indigo-400 font-mono tracking-wider">Part 3 • Round {round}/5</span>
                </div>
            </div>
            
@@ -545,7 +545,7 @@ const MatchLevel: React.FC<MatchLevelProps> = ({ onBack }) => {
         moves={0} 
         onRestart={() => window.location.reload()}
         onExit={onBack}
-        title={timeLeft === 0 ? "Time's Up!" : "Challenge Complete!"}
+        title={timeLeft === 0 ? "Time's Up!" : "Part Complete!"}
         message={`You scored ${score} points! Master Chemist status: ${score > 1500 ? 'ACHIEVED' : 'PENDING'}`}
       />
 

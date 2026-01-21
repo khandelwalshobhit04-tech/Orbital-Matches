@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { LEVEL_DATA, ORBITAL_ICONS } from '../constants';
 import Modal from './Modal';
@@ -77,15 +78,6 @@ const LabLevel: React.FC<LabLevelProps> = ({ onBack }) => {
       soundService.playMatch();
       setFeedback('success');
       setScore(prev => prev + 200);
-      
-      setTimeout(() => {
-        if (currentRound < questions.length - 1) {
-          setCurrentRound(prev => prev + 1);
-        } else {
-          soundService.playWin();
-          setGameWon(true);
-        }
-      }, 1000);
     } else {
       // Failure
       soundService.playMismatch();
@@ -96,12 +88,23 @@ const LabLevel: React.FC<LabLevelProps> = ({ onBack }) => {
     }
   };
 
+  const handleNextRound = () => {
+    if (currentRound < questions.length - 1) {
+      setCurrentRound(prev => prev + 1);
+    } else {
+      soundService.playWin();
+      setGameWon(true);
+    }
+  };
+
   const toggleS = () => {
+    if (feedback === 'success') return;
     soundService.playFlip();
     setSCount(prev => prev === 0 ? 1 : 0);
   };
   
   const toggleP = (index: number) => {
+    if (feedback === 'success') return;
     soundService.playFlip();
     if (index < pCount) {
         setPCount(index);
@@ -111,6 +114,7 @@ const LabLevel: React.FC<LabLevelProps> = ({ onBack }) => {
   };
   
   const toggleD = (index: number) => {
+    if (feedback === 'success') return;
     soundService.playFlip();
     if (index < dCount) {
         setDCount(index);
@@ -143,7 +147,7 @@ const LabLevel: React.FC<LabLevelProps> = ({ onBack }) => {
           </button>
           <div className="flex flex-col">
             <h1 className="text-xl font-bold text-white tracking-tight leading-none">
-              Level 2
+              Part 2
             </h1>
             <span className="text-xs text-indigo-400 font-mono">Hybridization Lab</span>
           </div>
@@ -192,7 +196,7 @@ const LabLevel: React.FC<LabLevelProps> = ({ onBack }) => {
            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch mb-6">
                
                {/* Column 1: Orbital Controls */}
-               <div className="flex flex-col justify-center py-4">
+               <div className={`flex flex-col justify-center py-4 transition-opacity duration-300 ${feedback === 'success' ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
                    <h3 className="text-sm uppercase tracking-widest text-slate-400 font-bold mb-8 text-center">Atomic Orbital Bank</h3>
                    
                    {/* S Row */}
@@ -204,7 +208,6 @@ const LabLevel: React.FC<LabLevelProps> = ({ onBack }) => {
                      >
                        {ORBITAL_ICONS.s}
                      </button>
-                     {/* Spacer to align with P/D rows */}
                      <div className="w-16 h-16 opacity-0 hidden sm:block"></div>
                      <div className="w-16 h-16 opacity-0 hidden sm:block"></div>
                    </div>
@@ -247,9 +250,9 @@ const LabLevel: React.FC<LabLevelProps> = ({ onBack }) => {
                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-slate-900 pointer-events-none"></div>
 
                  <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-slate-800/50 px-4 py-1.5 rounded-full border border-slate-700/50 backdrop-blur-md">
-                   <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>
+                   <div className={`w-2 h-2 rounded-full animate-pulse ${feedback === 'success' ? 'bg-emerald-500' : 'bg-indigo-500'}`}></div>
                    <span className="text-xs font-bold text-indigo-200 uppercase tracking-widest">
-                     Interactive 3D View
+                     {feedback === 'success' ? 'Stability Confirmed' : 'Interactive 3D View'}
                    </span>
                  </div>
                  
@@ -293,13 +296,25 @@ const LabLevel: React.FC<LabLevelProps> = ({ onBack }) => {
 
            {/* Results and Action */}
            <div className="flex flex-col items-center border-t border-slate-700 mt-2 pt-6">
-             <button
-               onClick={handleSynthesize}
-               disabled={feedback !== 'idle' || currentHybridString === '—'}
-               className="px-8 py-4 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white rounded-xl font-bold text-lg shadow-lg shadow-indigo-500/30 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed w-full max-w-sm border-t border-white/10"
-             >
-               {feedback === 'success' ? 'Synthesized!' : feedback === 'error' ? 'Unstable Geometry!' : 'Synthesize Orbitals'}
-             </button>
+             {feedback === 'success' ? (
+                <button
+                  onClick={handleNextRound}
+                  className="px-8 py-4 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white rounded-xl font-bold text-lg shadow-lg shadow-emerald-500/30 transition-all active:scale-95 w-full max-w-sm border-t border-white/10 animate-in slide-in-from-bottom-2"
+                >
+                  Next Configuration
+                  <svg className="w-5 h-5 ml-2 inline-block mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </button>
+             ) : (
+                <button
+                  onClick={handleSynthesize}
+                  disabled={feedback !== 'idle' || currentHybridString === '—'}
+                  className="px-8 py-4 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white rounded-xl font-bold text-lg shadow-lg shadow-indigo-500/30 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed w-full max-w-sm border-t border-white/10"
+                >
+                  {feedback === 'error' ? 'Unstable Geometry!' : 'Synthesize Orbitals'}
+                </button>
+             )}
            </div>
         </div>
       </main>
@@ -310,7 +325,7 @@ const LabLevel: React.FC<LabLevelProps> = ({ onBack }) => {
         moves={attempts}
         onRestart={restartGame}
         onExit={onBack}
-        title="Lab Certification Complete"
+        title="Part Certification Complete"
         message="You have successfully mastered orbital hybridization."
       />
       

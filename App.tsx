@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import MemoryLevel from './components/MemoryLevel';
 import LabLevel from './components/LabLevel';
@@ -42,7 +43,7 @@ const App: React.FC = () => {
                 >
                   <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all"></div>
                   <div className="relative z-10">
-                    <span className="inline-block px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-4">Level 1</span>
+                    <span className="inline-block px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-4">Part 1</span>
                     <h2 className="text-2xl font-bold text-white mb-2 group-hover:text-indigo-300 transition-colors">Memory Match</h2>
                     <p className="text-slate-400 text-sm leading-relaxed mb-6 h-12">
                       Find matching pairs of geometries and hybridizations.
@@ -63,7 +64,7 @@ const App: React.FC = () => {
                 >
                   <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all"></div>
                   <div className="relative z-10">
-                    <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-4">Level 2</span>
+                    <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-4">Part 2</span>
                     <h2 className="text-2xl font-bold text-white mb-2 group-hover:text-emerald-300 transition-colors">Hybridization Lab</h2>
                     <p className="text-slate-400 text-sm leading-relaxed mb-6 h-12">
                       Construct orbital combinations to synthesize specific geometries.
@@ -84,7 +85,7 @@ const App: React.FC = () => {
                 >
                   <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-pink-500/10 rounded-full blur-2xl group-hover:bg-pink-500/20 transition-all"></div>
                   <div className="relative z-10">
-                    <span className="inline-block px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs font-bold uppercase tracking-wider mb-4">Level 3</span>
+                    <span className="inline-block px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs font-bold uppercase tracking-wider mb-4">Part 3</span>
                     <h2 className="text-2xl font-bold text-white mb-2 group-hover:text-pink-300 transition-colors">Molecule Match-Up</h2>
                     <p className="text-slate-400 text-sm leading-relaxed mb-6 h-12">
                       Link real molecules to their properties under time pressure.
